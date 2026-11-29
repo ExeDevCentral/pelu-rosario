@@ -21,6 +21,7 @@ import { HairStyle, Service, HairProduct, CartItem, Reservation, Toast, HairId }
 import { useLocalStorage } from './hooks/useLocalStorage'
 import { SERVICES } from './data/mockData'
 import { dbService } from './services/db'
+import { buildWhatsAppCartUrl } from './domain/booking'
 
 export default function App() {
   // Reactive LocalStorage Persistence
@@ -104,11 +105,9 @@ export default function App() {
   }, [setCart])
 
   const handleCheckoutCart = useCallback(() => {
-    if (cart.length === 0) return
-    const textLines = cart.map(i => `• ${i.name} x${i.qty} ($ ${i.price * i.qty})`)
-    const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0)
-    const message = `💈 *PEDIDO BOUTIQUE CAPILAR - PELU ROSARIO*\n\n${textLines.join('\n')}\n\n*Total Estimado:* $ ${total.toLocaleString('es-AR')}\n\nHola, me gustaría coordinar el retiro/envío de estos productos.`
-    window.open(`https://wa.me/5493410000000?text=${encodeURIComponent(message)}`, '_blank')
+    const url = buildWhatsAppCartUrl(cart)
+    if (!url) return
+    window.open(url, '_blank', 'noopener,noreferrer')
   }, [cart])
 
   // Catalog & Visagismo Interaction
@@ -169,6 +168,9 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#070605] text-[#f5ebd7] font-['Work_Sans',sans-serif] selection:bg-[#d4af67] selection:text-[#0b0a08]">
+      <a href="#main-content" className="skip-link">
+        Saltar al contenido principal
+      </a>
       
       {/* Header Navigation */}
       <HeaderNavbar
@@ -181,7 +183,7 @@ export default function App() {
       />
 
       {/* Main Content Sections (Concentrated Hub Architecture) */}
-      <main>
+      <main id="main-content" tabIndex={-1} className="outline-none">
         <HeroSection onNavigate={handleNavigate} />
         
         <BrandPillars />

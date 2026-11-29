@@ -1,4 +1,4 @@
-import React, { memo } from 'react'
+import React, { memo, useEffect } from 'react'
 import { CartItem } from '../types'
 import { fmt } from '../data/mockData'
 import { LuxuryBagIcon } from './icons/CustomIcons'
@@ -20,15 +20,30 @@ const CartDrawer: React.FC<CartDrawerProps> = memo(({
   onRemoveItem,
   onCheckout,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0)
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden animate-fadeIn">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cart-drawer-title"
+      className="fixed inset-0 z-50 overflow-hidden animate-fadeIn"
+    >
       {/* Backdrop */}
       <div
         onClick={onClose}
+        aria-hidden="true"
         className="absolute inset-0 bg-[#070605]/85 backdrop-blur-sm transition-opacity"
       />
 
@@ -39,16 +54,18 @@ const CartDrawer: React.FC<CartDrawerProps> = memo(({
           <div>
             <div className="flex items-center justify-between pb-4 border-b border-[#d4af67]/20 mb-6">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded bg-[#1c1712] text-[#d4af67]">
+                <div className="p-2 rounded bg-[#1c1712] text-[#d4af67]" aria-hidden="true">
                   <LuxuryBagIcon size={20} />
                 </div>
-                <h2 className="font-['Playfair_Display'] text-xl font-bold text-[#f5ebd7]">
+                <h2 id="cart-drawer-title" className="font-['Playfair_Display'] text-xl font-bold text-[#f5ebd7]">
                   Tu Carrito Capilar
                 </h2>
               </div>
               <button
+                type="button"
                 onClick={onClose}
-                className="text-[#a89b88] hover:text-[#f5ebd7] text-lg font-bold p-1 cursor-pointer"
+                aria-label="Cerrar carrito de compras"
+                className="text-[#a89b88] hover:text-[#f5ebd7] text-lg font-bold p-1.5 rounded cursor-pointer"
               >
                 ✕
               </button>
@@ -57,7 +74,7 @@ const CartDrawer: React.FC<CartDrawerProps> = memo(({
             {/* Cart Items List */}
             {cart.length === 0 ? (
               <div className="text-center py-16 text-[#a89b88]">
-                <div className="w-16 h-16 rounded-full bg-[#18140f] border border-[#d4af67]/20 flex items-center justify-center mx-auto mb-3 text-[#d4af67]">
+                <div className="w-16 h-16 rounded-full bg-[#18140f] border border-[#d4af67]/20 flex items-center justify-center mx-auto mb-3 text-[#d4af67]" aria-hidden="true">
                   <LuxuryBagIcon size={28} />
                 </div>
                 <p className="text-sm font-bold text-[#f5ebd7]">Tu carrito está vacío</p>
@@ -86,16 +103,20 @@ const CartDrawer: React.FC<CartDrawerProps> = memo(({
                     {/* Qty controls */}
                     <div className="flex items-center gap-2 bg-[#16120e] border border-[#d4af67]/20 rounded px-2 py-1">
                       <button
+                        type="button"
                         onClick={() => onUpdateQty(item.id, -1)}
+                        aria-label={`Disminuir cantidad de ${item.name}`}
                         className="text-xs text-[#d4af67] font-bold px-1 hover:text-[#f5ebd7] cursor-pointer"
                       >
                         -
                       </button>
-                      <span className="text-xs font-mono font-bold text-[#f5ebd7]">
+                      <span className="text-xs font-mono font-bold text-[#f5ebd7]" aria-live="polite">
                         {item.qty}
                       </span>
                       <button
+                        type="button"
                         onClick={() => onUpdateQty(item.id, 1)}
+                        aria-label={`Aumentar cantidad de ${item.name}`}
                         className="text-xs text-[#d4af67] font-bold px-1 hover:text-[#f5ebd7] cursor-pointer"
                       >
                         +
@@ -104,11 +125,13 @@ const CartDrawer: React.FC<CartDrawerProps> = memo(({
 
                     {/* Delete Item */}
                     <button
+                      type="button"
                       onClick={() => onRemoveItem(item.id)}
+                      aria-label={`Eliminar ${item.name} del carrito`}
                       className="text-rose-400 hover:text-rose-300 text-xs p-1.5 rounded hover:bg-rose-950/40 cursor-pointer"
                       title="Eliminar del carrito"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                       </svg>
                     </button>
@@ -133,6 +156,7 @@ const CartDrawer: React.FC<CartDrawerProps> = memo(({
               </p>
 
               <button
+                type="button"
                 onClick={onCheckout}
                 className="w-full py-4 bg-[#10b981] hover:bg-[#059669] text-[#0b0a08] font-black text-xs uppercase tracking-wider rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer"
               >

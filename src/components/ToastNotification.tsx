@@ -11,7 +11,12 @@ const ToastNotification: React.FC<ToastNotificationProps> = memo(({ toasts, onRe
   if (toasts.length === 0) return null
 
   return (
-    <div className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none">
+    <div
+      role="region"
+      aria-label="Notificaciones"
+      aria-live="polite"
+      className="fixed bottom-24 md:bottom-6 right-4 md:right-6 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none"
+    >
       {toasts.map((toast) => {
         const isGold = toast.type === 'gold'
         const isSuccess = toast.type === 'success'
@@ -19,6 +24,7 @@ const ToastNotification: React.FC<ToastNotificationProps> = memo(({ toasts, onRe
         return (
           <div
             key={toast.id}
+            role="status"
             onClick={() => onRemove(toast.id)}
             className={`pointer-events-auto p-4 rounded-lg shadow-2xl border flex items-center justify-between gap-3 text-xs font-semibold animate-fadeIn cursor-pointer transition-all ${
               isGold
@@ -38,7 +44,17 @@ const ToastNotification: React.FC<ToastNotificationProps> = memo(({ toasts, onRe
               )}
               <span>{toast.message}</span>
             </div>
-            <button className="text-[#a89b88] hover:text-[#f5ebd7] font-bold p-1">✕</button>
+            <button
+              type="button"
+              aria-label="Cerrar notificación"
+              onClick={(e) => {
+                e.stopPropagation()
+                onRemove(toast.id)
+              }}
+              className="text-[#a89b88] hover:text-[#f5ebd7] font-bold p-1 rounded"
+            >
+              ✕
+            </button>
           </div>
         )
       })}
